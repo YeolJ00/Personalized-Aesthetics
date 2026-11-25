@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 from models.iaa import MultiModalIAA
+from models.checkpoint import load_state_dict
 
 
 class MultiModalPIAA(torch.nn.Module):
@@ -15,7 +16,7 @@ class MultiModalPIAA(torch.nn.Module):
         
         if opt.resume:
             print("Loading checkpoint from {}".format(opt.resume))
-            state_dict = torch.load(opt.resume, map_location='cpu')['model']
+            state_dict = load_state_dict(opt.resume)
             self.iaa_model.load_state_dict(state_dict=state_dict, strict=False)
 
         hidden_dim = self.iaa_model.backbone.visual.output_dim
@@ -85,9 +86,10 @@ class AlphaWrapper(torch.nn.Module):
 
         sds = []
         for i, model_path in enumerate(model_path_list):
-            state_dict_i = torch.load(model_path, map_location='cpu')['model']
+            state_dict_i = load_state_dict(model_path)
             sds.append(state_dict_i)
-        paramlist = [tuple(v.detach().requires_grad_().cpu() for _, v in sd.items()) for i, sd in enumerate(sds)]
+        # match by parameter name (safetensors does not preserve key order)
+        paramlist = [tuple(sd[name].detach().requires_grad_().cpu() for name in names) for sd in sds]
 
         breakpoint()
 

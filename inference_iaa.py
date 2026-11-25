@@ -4,6 +4,7 @@ import torch
 import utils.parser as parser
 from models.iaa import MultiModalIAA
 from dataset import DEFAULT_TRANSFORM
+from models.checkpoint import load_state_dict
 
 opt = parser.parse_args()
 
@@ -12,15 +13,12 @@ device = torch.device(opt.device)
 # Load models
 model = MultiModalIAA(opt, device)
 
-# model_path = "./work_dir/clip_L_3fc_ava.pth"
-model_path = "./work_dir/clip_L_3fc_aes.pth"
-# model_path = "./work_dir/clip_L_3fc_tad.pth"
-# model_path = "./work_dir/clip_L_3fc_para.pth"
-# model_path = "./work_dir/clip_L_3fc_koniq.pth"
-# model_path = "./work_dir/clip_L_3fc_spaq.pth"
+# Local .safetensors / .pth path, or a model name downloaded from the Hugging Face Hub:
+# clip_{B,L}_3fc_{ava,aes,tad,para,koniq,spaq}
+model_path = "clip_L_3fc_aes"
 
 print("Loading checkpoint from {}".format(model_path))
-state_dict = torch.load(model_path, map_location='cpu')['model']
+state_dict = load_state_dict(model_path)
 model.load_state_dict(state_dict=state_dict, strict=True)
 
 model.to(device)

@@ -27,7 +27,7 @@ class MultiModalIAA(torch.nn.Module):
 
     def extract_feature(self, x):
         '''
-        x: dict{'img': torch.Tensor, 'caption': list[str], 'aspect_ratio': torch.Tensor}
+        x: dict{'img': torch.Tensor,}
         '''
         features = self.backbone.encode_image(x['img'])
         return features
@@ -35,7 +35,7 @@ class MultiModalIAA(torch.nn.Module):
 
     def forward(self, x):
         '''
-        x: dict{'img': torch.Tensor, 'caption': list[str], 'aspect_ratio': torch.Tensor}
+        x: dict{'img': torch.Tensor,}
         '''
         features = self.extract_feature(x)
         pred = self.score_predictor(features)

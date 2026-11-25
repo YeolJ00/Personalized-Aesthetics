@@ -26,7 +26,21 @@ cd Personalized-Aesthetics
 
 #### Download Aesthetic Assessment Models
 
-__[2026/06/10]__ I am planning to send the checkpoints mannually for the time being. Please send an email to blizzard072@kaist.ac.kr so we can figure out a way to send the checkpoints.
+__[2026/11/25]__ Pre-trained checkpoints are now hosted on the Hugging Face Hub at
+[YeolJoo/Personalized-Aesthetics](https://huggingface.co/YeolJoo/Personalized-Aesthetics).
+They are downloaded automatically when you pass a model name such as `clip_L_3fc_aes` to `load_state_dict`.
+To download them all ahead of time:
+
+```bash
+pip install huggingface_hub safetensors
+huggingface-cli download YeolJoo/Personalized-Aesthetics --include "*.safetensors" --local-dir ./checkpoints
+```
+
+Available models: `clip_{B,L}_3fc_{ava,aes,tad,para,koniq,spaq}`.
+Use `--clip_model ViT-B-16 --clip_pretrained laion2b_s34b_b88k` for the `clip_B` models
+(the default parser settings, `ViT-L-14` / `datacomp_xl_s13b_b90k`, match the `clip_L` models).
+
+~~__[2026/06/10]__ I am planning to send the checkpoints mannually for the time being. Please send an email to blizzard072@kaist.ac.kr so we can figure out a way to send the checkpoints.~~
 
 ~~__[2025/03/10]__ New links for pre-trained models are out! 
 We have found a new way to safely host the files and now support permanent share links. 
@@ -50,6 +64,7 @@ import torch
 import utils.parser as parser
 from models.iaa import MultiModalIAA
 from dataset import DEFAULT_TRANSFORM
+from models.checkpoint import load_state_dict
 
 opt = parser.parse_args()
 device = torch.device(opt.device)
@@ -57,11 +72,11 @@ device = torch.device(opt.device)
 # Load models
 model = MultiModalIAA(opt, device)
 
-# choose any model
-model_path = "./checkpoints/clip_L_3fc_aes.pth"
+# choose any model: a name from the Hub, or a local .safetensors path
+model_path = "clip_L_3fc_aes"  # or "./checkpoints/clip_L_3fc_aes.safetensors"
 
 print("Loading checkpoint from {}".format(model_path))
-state_dict = torch.load(model_path, map_location='cpu')['model']
+state_dict = load_state_dict(model_path)
 model.load_state_dict(state_dict=state_dict, strict=True)
 
 model.to(device)

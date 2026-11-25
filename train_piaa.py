@@ -17,6 +17,7 @@ import utils.parser as parser
 from evaluate import evaluate_piaa
 from models.iaa import MultiModalIAA
 from models.piaa import AlphaWrapper
+from models.checkpoint import load_state_dict
 from utils.losses import MSELoss, RankLoss
 
 def class_from_name(module_name, class_name):
@@ -40,11 +41,11 @@ def main(opt):
 
     # Load models
     if opt.clip_model == "ViT-B-16":
-        model_path_list = ["./work_dir/clip_B_3fc_ava.pth", "./work_dir/clip_B_3fc_aes.pth", "./work_dir/clip_B_3fc_tad.pth",
-                        "./work_dir/clip_B_3fc_para.pth", "./work_dir/clip_B_3fc_koniq.pth", "./work_dir/clip_B_3fc_spaq.pth"]
+        model_path_list = ["clip_B_3fc_ava", "clip_B_3fc_aes", "clip_B_3fc_tad",
+                        "clip_B_3fc_para", "clip_B_3fc_koniq", "clip_B_3fc_spaq"]
     elif opt.clip_model == "ViT-L-14":
-        model_path_list = ["./work_dir/clip_L_3fc_ava.pth", "./work_dir/clip_L_3fc_aes.pth", "./work_dir/clip_L_3fc_tad.pth",
-                        "./work_dir/clip_L_3fc_para.pth", "./work_dir/clip_L_3fc_koniq.pth", "./work_dir/clip_L_3fc_spaq.pth"]
+        model_path_list = ["clip_L_3fc_ava", "clip_L_3fc_aes", "clip_L_3fc_tad",
+                        "clip_L_3fc_para", "clip_L_3fc_koniq", "clip_L_3fc_spaq"]
     else:
         raise NotImplementedError
 
@@ -107,7 +108,7 @@ def main(opt):
     srcc = []
     for model_path in model_path_list:
         _model = MultiModalIAA(opt, device='cuda')
-        _model.load_state_dict(torch.load(model_path)['model'])
+        _model.load_state_dict(load_state_dict(model_path))
         _model.eval()
 
         # evaluate piaa on train set to initialize alphas

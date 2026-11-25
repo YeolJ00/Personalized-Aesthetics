@@ -1,3 +1,4 @@
 work_dir
 *.pth
 __pycache__
+checkpoints/*.safetensors
